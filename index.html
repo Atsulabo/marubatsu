@@ -28,5 +28,18 @@
 
   </div>
   <button id="reset-button">リセット</button>
+  <script>
+    const board = document.getElementById('board');//盤面
+    const message = document.getElementById('message'); //メッセージ
+    const resetButton = document.getElementById('reset-button');//リセットボタン
+    let currentPlayer = '◯';//出番
+    let gameOver = false; //ゲームオーバーかどうか
+
+    const boardData = [
+      [null, null, null],
+      [null, null, null],
+      [null, null, null]
+    ];
+  </script>
 </body>
 </html>
