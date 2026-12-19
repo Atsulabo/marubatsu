@@ -99,6 +99,17 @@
       }
       return null;
     }
+    resetButton.addEventListener('click', () =>{
+      for (let y=0; y<3; y++){
+        for (let x=0; x<3; x++){
+          boardData[y][x] = null;
+        }
+      }
+      render();
+      currentPlayer = '◯';
+      gameOver = false;
+      message.textContent = '◯✗ゲームへようこそ';
+    })
     render();
   </script>
 </body>
