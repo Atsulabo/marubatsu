@@ -40,6 +40,19 @@
       [null, null, null],
       [null, null, null]
     ];
+    function render(){
+      //一旦盤面を空にする
+      board.innerHTML = '';
+      for(let y=0; y<3; y++){
+        for(let x=0; x<3; x++){
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.textContent = boardData[y][x] ?? '';
+          board.appendChild(cell);
+        }
+      }
+    }
+    render();
   </script>
 </body>
 </html>
