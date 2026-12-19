@@ -61,8 +61,43 @@
       }
       boardData[y][x] = currentPlayer; //盤面に出番をセット
       currentPlayer = currentPlayer === '◯' ? '✗' : '◯';
-      message.textContent = `${currentPlayer}の番です`;
+      const winner = checkWinner();
+      if (winner) {
+        message.textContent = `${winner}の勝ちです`;
+        gameOver = true;
+      } else if(!boardData.flat().includes(null)){
+        message.textContent = "引き分けです";
+        gameOver = true;
+      } else {
+        message.textContent = `${currentPlayer}の番です`;
+      }
       render(); //盤面を再描画
+    }
+    function checkWinner(){
+      //勝敗判定の処理
+      const lines = [
+        //横のライン
+        [[0,0],[0,1],[0,2]],
+        [[1,0],[1,1],[1,2]],
+        [[2,0],[2,1],[2,2]],
+        //縦のライン
+        [[0,0],[1,0],[2,0]],
+        [[0,1],[1,1],[2,1]],
+        [[0,2],[1,2],[2,2]],
+        //斜めのライン
+        [[0,0],[1,1],[2,2]],
+        [[0,2],[1,1],[2,0]]
+      ];
+      for(const line of lines){
+        const [a,b,c] = line;
+        const mark = boardData[a[1]][a[0]];
+        if(mark !== null &&
+          mark === boardData[b[1]][b[0]] &&
+          mark === boardData[c[1]][c[0]]){
+          return mark;
+        }
+      }
+      return null;
     }
     render();
   </script>
