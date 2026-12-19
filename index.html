@@ -47,10 +47,22 @@
         for(let x=0; x<3; x++){
           const cell = document.createElement('div');
           cell.className = 'cell';
+          //クリックイベント登録
+          cell.addEventListener('click', () => handleClick(x,y));
           cell.textContent = boardData[y][x] ?? '';
           board.appendChild(cell);
         }
       }
+    }
+    //盤面をクリックしたときの処理
+    function handleClick(x, y){
+      if (boardData[y][x] !== null || gameOver){
+        return; //埋まってるか、ゲームオーバーなら何もしない
+      }
+      boardData[y][x] = currentPlayer; //盤面に出番をセット
+      currentPlayer = currentPlayer === '◯' ? '✗' : '◯';
+      message.textContent = `${currentPlayer}の番です`;
+      render(); //盤面を再描画
     }
     render();
   </script>
