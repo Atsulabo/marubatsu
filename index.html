@@ -19,6 +19,9 @@
       justify-content:center;
       cursor:pointer;
     }
+    .cell.last-ai {
+  background-color: #fff3b0;
+}
   </style>
 </head>
 <body>
@@ -34,6 +37,7 @@
     const resetButton = document.getElementById('reset-button');//リセットボタン
     let currentPlayer = '◯';//出番
     let gameOver = false; //ゲームオーバーかどうか
+    let lastAiMove = null;
 
     const boardData = [
       [null, null, null],
@@ -47,6 +51,10 @@
         for(let x=0; x<3; x++){
           const cell = document.createElement('div');
           cell.className = 'cell';
+          //最後にAIが置いたマスをハイライトする
+          if (lastAiMove && lastAiMove[0] === x && lastAiMove[1] === y) {
+              cell.classList.add('last-ai');
+            }
           //クリックイベント登録
           cell.addEventListener('click', () => handleClick(x,y));
           cell.textContent = boardData[y][x] ?? '';
@@ -59,17 +67,21 @@
       if (boardData[y][x] !== null || gameOver){
         return; //埋まってるか、ゲームオーバーなら何もしない
       }
-      boardData[y][x] = currentPlayer; //盤面に出番をセット
-      currentPlayer = currentPlayer === '◯' ? '✗' : '◯';
-      const winner = checkWinner();
-      if (winner) {
-        message.textContent = `${winner}の勝ちです`;
-        gameOver = true;
-      } else if(!boardData.flat().includes(null)){
-        message.textContent = "引き分けです";
-        gameOver = true;
-      } else {
-        message.textContent = `${currentPlayer}の番です`;
+      boardData[y][x] = '◯';
+      //currentPlayer = currentPlayer === '◯' ? '✗' : '◯';
+      //勝敗判定
+      if (!checkGameEnd()) {
+        setTimeout(() => {
+        //AIのターン
+        const [aiX, aiY] = findBestMove();
+        //AIの手を盤面に反映
+        boardData[aiY][aiX] = '✗';
+        //最後にAIが置いたマスを保存
+        lastAiMove = [aiX, aiY];
+        //勝敗判定
+        checkGameEnd();
+        render(); //盤面を再描画
+        } ,600);
       }
       render(); //盤面を再描画
     }
@@ -99,16 +111,102 @@
       }
       return null;
     }
+  //ゲーム終了判定
+  const checkGameEnd = () => {
+  const winner = checkWinner();
+  if (winner) {
+    message.textContent = `${winner}の勝ちです`;
+    gameOver = true;
+    return true;
+  }
+  if (!boardData.flat().includes(null)) {
+    message.textContent = "引き分けです";
+    gameOver = true;
+    return true;
+  }
+  return false;
+};
+    //空いているマスを取得する関数
+    const getEmptyCells = () => {
+      const emptyCells = [];
+      for (let y=0; y<3; y++){
+        for (let x=0; x<3; x++){
+          if (boardData[y][x] === null){
+            emptyCells.push([x,y]);
+          }
+        }
+      }
+      return emptyCells;
+    };
+    //評価関数
+    const evaluate = () => {
+      const winner = checkWinner();
+      if (winner === '◯') return -10;
+      if (winner === '✗') return 10;
+      return 0;
+    }
+    //ミニマックス法
+    const minimax = (isAiTurn) => {
+      //評価関数を呼び出して、勝敗が決まっている場合はスコアを返す
+      const score = evaluate();
+      //勝敗が決まっている場合はスコアを返す
+      if (score === 10 || score === -10) return score;
+      //引き分けの場合は0を返す
+      if (!getEmptyCells().length) return 0;
+      //AIのターンかどうかで処理を分ける
+      if (isAiTurn){
+        let bestScore = -Infinity;//AIのターン
+        for (const [x,y] of getEmptyCells()){
+          boardData[y][x] = '✗';
+          //再帰的に呼び出して、最適なスコアを取得する
+          bestScore = Math.max(bestScore, minimax(false));
+          boardData[y][x] = null;
+        }
+        return bestScore;
+      } else {
+        let bestScore = Infinity;//人間のターン
+        for (const [x,y] of getEmptyCells()){
+          boardData[y][x] = '◯';
+          //再帰的に呼び出して、最適なスコアを取得する
+          bestScore = Math.min(bestScore, minimax(true));
+          boardData[y][x] = null;
+        }
+        return bestScore;
+      }
+    }
+    //最適な手を見つける関数
+    const findBestMove = () =>{
+      //AIのターンなので、最適なスコアを求める
+      let bestScore = -Infinity;
+      //最適な手を保存する変数
+      let bestMove = null;
+      //空いているマスを取得して、最適な手を探す
+      for (const [x,y] of getEmptyCells()){
+        //一時的にAIの手を置く
+        boardData[y][x] = '✗';
+        //再帰的に呼び出して、最適なスコアを取得する
+        const score = minimax(false);
+        //一時的に置いた手を戻す
+        boardData[y][x] = null;
+        //最適なスコアを更新する
+        if (score > bestScore){
+          bestScore = score;
+          bestMove = [x,y];
+        }
+      }
+      return bestMove;
+    }
     resetButton.addEventListener('click', () =>{
       for (let y=0; y<3; y++){
         for (let x=0; x<3; x++){
           boardData[y][x] = null;
+          lastAiMove = null;
         }
       }
-      render();
       currentPlayer = '◯';
       gameOver = false;
       message.textContent = '◯✗ゲームへようこそ';
+      render();
     })
     render();
   </script>
